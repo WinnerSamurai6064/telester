@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "Message": {
+      "title": "Message",
+      "description": "A chat message in a conversation.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["user", "ai"],
+          "description": "Who sent the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the message was sent."
+        }
+      },
+      "required": ["text", "sender", "timestamp"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "A chat session.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the chat."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the chat was created."
+        }
+      },
+      "required": ["title", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/chats": {
+      "schema": "Chat",
+      "description": "Collection of chat sessions."
+    },
+    "/chats/{chatId}/messages": {
+      "schema": "Message",
+      "description": "Messages within a specific chat."
+    }
+  }
+}

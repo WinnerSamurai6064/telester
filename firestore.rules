@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: chats
+    // Fields:
+    //   - title: string
+    //   - createdAt: timestamp
+    //
+    // Collection: chats/{chatId}/messages
+    // Fields:
+    //   - text: string
+    //   - sender: string (user|ai)
+    //   - timestamp: timestamp
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isValidChat(data) {
+      return data.keys().hasAll(['title', 'createdAt']) &&
+             data.title is string && data.title.size() < 100;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['text', 'sender', 'timestamp']) &&
+             data.text is string && data.text.size() < 5000 &&
+             data.sender in ['user', 'ai'];
+    }
+
+    // Allow public access as requested ("without auth")
+    // Note: In a real app, you'd want some form of protection, 
+    // but following user's explicit request for "without auth".
+    
+    match /chats/{chatId} {
+      allow read, list: if true;
+      allow create: if isValidChat(request.resource.data);
+      allow update: if isValidChat(request.resource.data);
+      
+      match /messages/{messageId} {
+        allow read, list: if true;
+        allow create: if isValidMessage(request.resource.data);
+      }
+    }
+  }
+}
